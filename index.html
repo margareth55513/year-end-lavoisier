@@ -1,0 +1,408 @@
+with open("lavoisier-26-27-dino-photobooth_2.html", "r", encoding="utf-8") as f:
+    html = f.read()
+
+# Enhance mobile / phone browser responsiveness:
+# 1. Viewport & dynamic viewport height (100dvh), safe-area padding, prevent horizontal overflow
+# 2. Responsive stickers so they don't crowd phone screens
+# 3. Responsive type cards, wireframes, buttons, and action bars
+# 4. Compact mobile booth layout (camera on top, horizontal/compact preview strip or grid, easy-to-tap 3-column frame grid, 4-column filter bar)
+# 5. Responsive 4x6 preview sheet that scales cleanly to fit narrow phone screens (<400px width) without clipping or negative-margin overlap
+# 6. Front/back camera mirror handling (avoid mirroring rear camera on phones)
+
+old_style_end = """    #pdf-print-area-wrapper .print-sheet-4x6.layout-double .sheet-half {
+      width: 50%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+  </style>"""
+
+mobile_css = """    #pdf-print-area-wrapper .print-sheet-4x6.layout-double .sheet-half {
+      width: 50%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .booth-actions {
+      margin-top: 24px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* Mobile & Phone Browser Optimization */
+    @media (max-width: 760px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+      body {
+        min-height: 100dvh;
+        justify-content: flex-start;
+        padding-top: env(safe-area-inset-top, 12px);
+        padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 12px);
+      }
+      .sticker {
+        font-size: 1.55rem;
+        opacity: 0.75;
+      }
+      .sticker.ptero-sticker {
+        top: 3% !important;
+        right: 4% !important;
+      }
+      .sticker.trex-sticker {
+        bottom: 3% !important;
+        right: 4% !important;
+      }
+      .screen {
+        padding: 16px 14px;
+        min-height: 100dvh;
+        justify-content: center;
+      }
+      #screen-booth, #screen-preview, #screen-type {
+        justify-content: flex-start;
+        padding-top: 18px;
+      }
+      h1.brand-title {
+        font-size: clamp(2.3rem, 10vw, 3.4rem);
+        letter-spacing: 1px;
+        line-height: 1.08;
+      }
+      h2.screen-title {
+        font-size: clamp(1.45rem, 6.2vw, 2rem);
+        margin-bottom: 14px;
+        line-height: 1.15;
+      }
+      .btn {
+        padding: 12px 22px;
+        font-size: 1.05rem;
+        border-width: 3px;
+        box-shadow: 0 4px 0 var(--primary-dino);
+      }
+      .btn:hover {
+        box-shadow: 0 5px 0 var(--primary-dino);
+      }
+
+      /* Type Selection Cards on Phone */
+      .type-options-grid {
+        gap: 16px;
+        margin: 10px 0 18px;
+      }
+      .type-card {
+        width: 100%;
+        max-width: 340px;
+        padding: 16px;
+        border-radius: 20px;
+        border-width: 3px;
+      }
+      .type-card h3 {
+        font-size: 1.3rem;
+      }
+      .type-card p {
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+      }
+      .wireframe-container {
+        width: 180px;
+        height: 200px;
+        padding: 8px;
+      }
+      .wf-strip.normal { width: 68px; }
+      .wf-strip.mini { width: 34px; }
+
+      /* Booth Screen on Phone */
+      .booth-layout {
+        gap: 12px;
+      }
+      .camera-container {
+        border-width: 3px;
+        border-radius: 16px;
+        aspect-ratio: 4 / 3;
+        max-height: 46dvh;
+      }
+      .countdown-overlay {
+        font-size: 6.5rem;
+      }
+      .booth-control-section {
+        padding: 9px;
+        border-radius: 12px;
+      }
+      .booth-control-section .booth-frame-title,
+      .booth-control-section .filter-title {
+        font-size: 0.95rem !important;
+        margin-bottom: 6px;
+      }
+      .booth-frame-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .booth-frame-grid .frame-tile.frame-name-only {
+        min-height: 42px;
+        padding: 6px 4px;
+        font-size: 0.74rem;
+        border-radius: 8px;
+      }
+      .camera-select {
+        padding: 7px 8px;
+        font-size: 0.82rem;
+        margin-bottom: 8px;
+      }
+      .filter-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .filter-btn {
+        width: 100%;
+        padding: 7px 4px;
+        font-size: 0.76rem;
+        border-radius: 12px;
+      }
+
+      /* Live Strip Preview on Phone: Horizontal 4-shot thumbnail strip */
+      .booth-strip-preview {
+        width: 100%;
+        padding: 0;
+        gap: 6px;
+      }
+      #screen-booth .booth-strip-preview > p {
+        font-size: 0.88rem !important;
+        margin-bottom: 2px;
+      }
+      .booth-strip-preview .photostrip {
+        width: 100%;
+        max-width: 360px;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 8px;
+        gap: 6px;
+        border-radius: 10px;
+      }
+      .booth-strip-preview .photostrip .photo-slot {
+        flex: 1 1 calc(25% - 6px);
+        aspect-ratio: 4 / 3;
+        height: auto;
+      }
+      .booth-strip-preview .photostrip .strip-footer-text {
+        flex: 0 0 100%;
+        margin-top: 2px;
+      }
+      .booth-strip-preview .photostrip .default-footer {
+        font-size: 0.58rem;
+      }
+      .booth-strip-preview .photostrip.frame-vintage-film {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+      }
+      .booth-strip-preview .photostrip.frame-vintage-film::before,
+      .booth-strip-preview .photostrip.frame-vintage-film::after {
+        display: none;
+      }
+      .booth-strip-preview .photostrip .film-footer {
+        min-height: 24px;
+        font-size: 0.42rem;
+      }
+
+      .booth-actions {
+        margin-top: 14px;
+        gap: 10px;
+      }
+      .booth-actions .btn {
+        flex: 1 1 auto;
+        min-width: 120px;
+        max-width: 210px;
+      }
+
+      /* Final 4x6 Print Preview scaled cleanly for mobile */
+      #screen-preview {
+        padding: 16px 10px 24px;
+        overflow-y: auto;
+      }
+      #final-sheet-display-container {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px !important;
+      }
+      #live-preview-sheet {
+        transform: none !important;
+        margin: 0 auto !important;
+      }
+      .preview-actions {
+        width: 100%;
+        max-width: 360px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .preview-actions .btn {
+        width: 100%;
+        padding: 12px 10px;
+        font-size: 0.98rem;
+      }
+    }
+  </style>"""
+
+assert old_style_end in html, "Could not find style closing block"
+html = html.replace(old_style_end, mobile_css, 1)
+
+# Update booth actions div class
+old_booth_actions = """    <div style="margin-top: 30px; display: flex; gap: 20px;">"""
+new_booth_actions = """    <div class="booth-actions">"""
+assert old_booth_actions in html, "Could not find booth actions div"
+html = html.replace(old_booth_actions, new_booth_actions, 1)
+
+# Update renderFinalDisplay() and captureCanvasFrame() to handle mobile scaling and front/rear camera mirroring
+old_render_and_capture = """    function captureCanvasFrame() {
+      const video = document.getElementById('webcam');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+
+      ctx.filter = getComputedStyle(video).filter;
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      return canvas.toDataURL('image/jpeg', 0.95);
+    }"""
+
+new_render_and_capture = """    let isMirrored = true;
+
+    function updateCameraMirror(track, label = '') {
+      const videoElem = document.getElementById('webcam');
+      const settings = track && track.getSettings ? track.getSettings() : {};
+      const lowerLabel = (label || (track && track.label) || '').toLowerCase();
+      const isBackCamera = settings.facingMode === 'environment' ||
+        lowerLabel.includes('back') ||
+        lowerLabel.includes('rear') ||
+        lowerLabel.includes('environment');
+      isMirrored = !isBackCamera;
+      if (isMirrored) {
+        videoElem.classList.remove('no-mirror');
+      } else {
+        videoElem.classList.add('no-mirror');
+      }
+    }
+
+    function captureCanvasFrame() {
+      const video = document.getElementById('webcam');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+
+      ctx.filter = getComputedStyle(video).filter;
+      if (isMirrored) {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      return canvas.toDataURL('image/jpeg', 0.95);
+    }"""
+
+assert old_render_and_capture in html, "Could not find captureCanvasFrame"
+html = html.replace(old_render_and_capture, new_render_and_capture, 1)
+
+# Update startCameraStream to call updateCameraMirror
+old_start_cam = """        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const videoElem = document.getElementById('webcam');
+        videoElem.srcObject = mediaStream;"""
+
+new_start_cam = """        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const videoElem = document.getElementById('webcam');
+        videoElem.srcObject = mediaStream;
+        const selectElem = document.getElementById('camera-select');
+        const selectedText = selectElem && selectElem.selectedOptions[0] ? selectElem.selectedOptions[0].text : '';
+        updateCameraMirror(mediaStream.getVideoTracks()[0], selectedText);"""
+
+assert old_start_cam in html, "Could not find startCameraStream snippet"
+html = html.replace(old_start_cam, new_start_cam, 1)
+
+# Update setFilter so it preserves 'no-mirror' class on #webcam
+old_set_filter = """    function setFilter(filterClass, clickedButton) {
+      currentFilter = filterClass;
+      document.getElementById('webcam').className = currentFilter;
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      if (clickedButton) clickedButton.classList.add('active');
+    }"""
+
+new_set_filter = """    function setFilter(filterClass, clickedButton) {
+      currentFilter = filterClass;
+      const videoElem = document.getElementById('webcam');
+      videoElem.className = isMirrored ? currentFilter : `${currentFilter} no-mirror`;
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      if (clickedButton) clickedButton.classList.add('active');
+    }"""
+
+assert old_set_filter in html, "Could not find setFilter"
+html = html.replace(old_set_filter, new_set_filter, 1)
+
+# Update renderFinalDisplay to dynamically fit the 384x576 sheet to narrow phone viewports
+old_render_final = """      const container = document.getElementById('final-sheet-display-container');
+      container.innerHTML = '';
+      
+      const sheetClone = exportSheet.cloneNode(true);
+      sheetClone.id = 'live-preview-sheet';
+      sheetClone.style.transform = 'scale(1.15)';
+      sheetClone.style.margin = '35px auto';
+
+      container.appendChild(sheetClone);
+    }"""
+
+new_render_final = """      const container = document.getElementById('final-sheet-display-container');
+      container.innerHTML = '';
+      
+      const sheetClone = exportSheet.cloneNode(true);
+      sheetClone.id = 'live-preview-sheet';
+
+      const isMobile = window.innerWidth <= 760;
+      if (isMobile) {
+        const availableWidth = Math.min(window.innerWidth - 32, 340);
+        const scale = Math.min(0.88, availableWidth / 384);
+        const scaledHeight = Math.round(576 * scale);
+        const wrapper = document.createElement('div');
+        wrapper.style.width = `${Math.round(384 * scale)}px`;
+        wrapper.style.height = `${scaledHeight}px`;
+        wrapper.style.position = 'relative';
+        wrapper.style.margin = '4px auto';
+        sheetClone.style.transform = `scale(${scale})`;
+        sheetClone.style.transformOrigin = 'top left';
+        sheetClone.style.margin = '0';
+        wrapper.appendChild(sheetClone);
+        container.appendChild(wrapper);
+      } else {
+        sheetClone.style.transform = 'scale(1.15)';
+        sheetClone.style.margin = '35px auto';
+        container.appendChild(sheetClone);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('screen-preview').classList.contains('active') && capturedImages.length === 4) {
+        renderFinalDisplay();
+      }
+    });"""
+
+assert old_render_final in html, "Could not find renderFinalDisplay tail"
+html = html.replace(old_render_final, new_render_final, 1)
+
+with open("lavoisier-26-27-dino-photobooth-mobile.html", "w", encoding="utf-8") as f:
+    f.write(html)
+
+print("Saved lavoisier-26-27-dino-photobooth-mobile.html")
